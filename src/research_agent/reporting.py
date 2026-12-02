@@ -123,6 +123,13 @@ def write_report(state: RunState, settings: Settings, store: Store, status: str)
         lines.append(f"- **{finding.dimension}**{label}：{md(finding.text)} `{' / '.join(finding.claim_ids)}`")
     if not draft.findings:
         lines.append("本次未形成可交付的已核验发现；这不等于外部没有新进展。")
+    if bundle["leads"]:
+        lines += ["", "## 已采集、尚未核验的线索", "",
+                  "> 以下仅为来源原有标题和片段，尚未完成原文核验，不构成事实结论或行动建议。", ""]
+        for lead in bundle["leads"]:
+            link = f"[{md(lead['title'])}]({safe_link(lead['url'])})" if lead['url'] else md(lead['title'])
+            lines += [f"- **{DIMENSIONS[lead['dimension']]}** · {link} · {md(lead['source'])} · 发布时间：{md(lead['published_at'] or '未知')}",
+                      f"  > {md(lead['excerpt'])}", ""]
     lines += ["", "## 数据储备建议", ""]
     for advice in draft.recommendations:
         lines.append(f"- **{advice.priority}**：{md(advice.action)}；依据：`{', '.join(advice.basis_claim_ids)}`；不确定性：{md(advice.uncertainty) or '见引用证据'}")
@@ -162,6 +169,7 @@ def write_report(state: RunState, settings: Settings, store: Store, status: str)
                      else "- 本记录属于诊断或标注评测，不执行业务日报 Critic。")
     usage = store.usage(run_id=state.run_id, mode=state.mode)
     lines += ["", "## 运行审计", "", f"- 工具/控制步骤：{state.steps}",
+              f"- 最后执行阶段：{bundle['diagnostics']['last_stage_label'] or '未进入模型研究阶段'}",
               f"- 模型估算费用（含未确认请求保留额度）：${usage['usd']:.6f}；非供应商账单。",
               f"- Tavily 基础搜索 credits（含未确认请求）：{usage['search_credits']}",
               f"- 已返回 token：输入 {bundle['usage']['prompt_tokens']}，输出 {bundle['usage']['completion_tokens']}；思考 token 为输出的子集。",

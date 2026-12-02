@@ -2,7 +2,7 @@
 
 **固定目标，动态研究，证据可追溯。** 每日使用相同业务 Prompt，围绕 Benchmark、竞品、人才、供应商四个方向发现线索，由模型选择研究对象、方法、工具与停止时机，交付有引用的中文报告与 P0/P1/P2 数据储备建议。
 
-这是独立的 Python 项目：单 Agent 控制循环 + 确定性 Harness，内置 7 个项目 Skills、17 个类型化工具、分层上下文、跨日记忆与本地只读看板。当前不依赖 LangGraph。
+这是独立的 Python 项目：单 Agent 控制循环 + 确定性 Harness，内置 7 个项目 Skills、17 个类型化工具、分层上下文、跨日记忆与个人研究工作台。当前不依赖 LangGraph。
 
 ![研究工作台：明确标记的合成演示](docs/images/dashboard.jpg)
 
@@ -85,7 +85,7 @@ flowchart TD
     J --> K[确定性证据校验 + 五维 Critic]
     K -->|最多一次补查| F
     K --> L[complete 或 partial 交付]
-    L --> M[跨日记忆 + 四种报告文件 + 只读看板]
+    L --> M[跨日记忆 + 四种报告文件 + 个人工作台]
 ```
 
 基线发现是固定覆盖；后续研究顺序由模型决定。它可以新增有界子问题、调整研究优先级、加载/卸载 Skill、更换取证来源、继续取证或延期；不能改预算、执行任意代码、安装远程 Skill、发消息或采购。
@@ -134,7 +134,9 @@ flowchart TD
 
 ![报告阅读页：合成演示](docs/images/report.jpg)
 
-`GET /` 为总览，`/reports` 为报告中心，`/evidence` 为证据与问题记忆，`/skills` 为实际 Skill/工具，`/api/docs` 为接口说明。看板只读，默认仅绑定本机，无远程管理鉴权；不能直接作为公网服务部署。完整路由与字段见 [报告文档](docs/reports.md)。
+打开 `http://127.0.0.1:8765/workbench` 进入个人工作台。可启动当天的正式研究、查看实时执行事件，或者选择最多三份已结束的研究报告继续追问。回答给出原文摘录或运行记录链接，缺少证据时列明缺口。问答模型费用计入当日账本，对话保存在当前浏览器标签的会话中。
+
+`GET /` 为总览，`/reports` 为报告中心，`/evidence` 为证据与问题记忆，`/skills` 为实际 Skill/工具。启动和问答由本机同源请求触发。完整路由与字段见 [报告文档](docs/reports.md)。
 
 ## 开发、验证与恢复
 
@@ -150,7 +152,17 @@ uv run research-agent repair-reports --force
 
 `repair-reports` 不调用模型，只重建派生文件，不改原结论、状态、检查点或预算；运行中的记录跳过。`--demo` 选择合成数据库。`run --fail-on-partial` 在部分完成时返回退出码 2。
 
-可付费语义回归：`uv run research-agent evaluate`，用合成标注证据调用真实模型。`scripts/live_smoke.py` 仅用于已有指定真实论文缓存的预设单任务验收，不是通用首次运行入口。它们都计入当天预算，不能替代完整日度研究质量评估。
+评测可以在本机运行。语义评测沿用真实断言核验和冲突裁决的模型配置，计入当日模型预算。检索评测只将合成材料写入临时库，比较 FTS 与 FTS＋Qwen3。需要先下载本地向量模型并启用 `memory.embedding_enabled` 才会产出混合检索成绩。
+
+```bash
+uv run research-agent evaluate
+uv run research-agent evaluate --suite domain --offset 0 --limit 24
+uv run research-agent evaluate --suite domain --offset 24 --limit 24
+uv run research-agent evaluate --suite domain --offset 48 --limit 24
+uv run research-agent evaluate-retrieval --output retrieval-results.json
+```
+
+按三批运行同一组 72 条固定断言，便于观察单次预算。若正确条数不足，语义评测依然保存逐条结果并返回退出码 2。`scripts/live_smoke.py` 用于指定真实论文的单任务验收。样本、分母和比较结果见 [验证记录](docs/validation.md)。
 
 CI 执行 Ruff、pytest、离线演示及打包资产检查，无 API Key、浏览器或向量下载。完整验证范围与限制见 [validation.md](docs/validation.md)。
 

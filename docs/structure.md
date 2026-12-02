@@ -16,6 +16,7 @@ flowchart TB
     subgraph Core[决策与执行]
         APP[application.py: 依赖装配]
         H[harness.py: 生命周期与模型控制循环]
+        POWER[power.py: 单次运行有界睡眠保护]
         CTX[context.py: 分层选择与裁剪]
         SK[skills.py + skills/: 7 个研究规程]
         TOOL[tools.py: 17 个注册工具与参数校验]
@@ -35,6 +36,7 @@ flowchart TB
     SCHED --> H
     APP --> H
     H --> CTX
+    H --> POWER
     CTX --> SK
     CTX --> MEM
     H --> MODEL
@@ -290,6 +292,7 @@ research-agent-harness/
 │       ├── logging_config.py
 │       ├── memory.py
 │       ├── network.py
+│       ├── power.py
 │       ├── providers.py
 │       ├── rendering.py
 │       ├── report_model.py
@@ -306,6 +309,7 @@ research-agent-harness/
 │   ├── test_context_provider_web.py
 │   ├── test_harness.py
 │   ├── test_network_tools.py
+│   ├── test_power.py
 │   ├── test_report_center.py
 │   ├── test_retrieval_reporting.py
 │   └── test_sources.py

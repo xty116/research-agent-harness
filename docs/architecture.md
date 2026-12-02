@@ -74,3 +74,11 @@ FTS 词项召回与本地 Qwen3 向量召回通过 reciprocal-rank fusion 合并
 执行用 `RunState` 保持恢复语义；交付用 `report_model.report_bundle` 构建标准化 DTO，不改写历史。`reporting` 原子生成 Markdown、原状态 JSON、标准报告 JSON 和内嵌样式 HTML；`rendering` 统一 Jinja 自动转义。FastAPI 通过同一 DTO 展示实时快照与终态报告，不依赖磁盘文件存在，补报不会调用模型。
 
 完整组件、调用时序、记忆关系、数据表与部署图见 [项目组织结构](structure.md)，所有页面和导出契约见 [报告与接口](reports.md)。
+
+## 阶段时限与部分交付
+
+上下文准备先保存 stage_started，完成/失败记录 stage_finished/stage_failed，区分 context 与 model 并记录墙钟耗时。每次上下文结束、模型派发前都重新检查原运行截止时间。默认上下文最多 20 秒，超时且仍有运行时间时，用独立的只读状态快照重建 FTS 上下文（最多 3 秒）；超时 worker 不修改 RunState。底层嵌入线程可能继续初始化，但不会阻止本次走 FTS，也不会解除收费预占。
+
+控制上下文只展示已加载 Skill 可用的动作与 Skill 管理工具，保留参数的长度、数量、必填与嵌套约束；Skill 目录仍可见，模型可选择先加载其他方法。实际执行继续校验类型与权限。
+
+报告的 leads 是来源标题与原始片段，显式为 unverified；不计入 findings、已核验断言或行动建议。采集成功但研究中断时仍交付有日期、来源链接和后续问题的线索清单。旧运行只重建阅读视图，不修改历史状态和 usage。

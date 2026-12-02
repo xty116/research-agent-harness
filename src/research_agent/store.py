@@ -5,7 +5,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -104,6 +104,13 @@ class Store:
         with self.lock:
             self.db.close()
 
+    def check_integrity(self) -> str:
+        # A long-lived FTS5 connection may retain stale index metadata after another
+        # process commits. Inspect a fresh, read-only snapshot instead of its cache.
+        uri = self.path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db:
+            return "; ".join(row[0] for row in db.execute("PRAGMA quick_check"))
+
     def acquire(self, name: str, owner: str, ttl: int = 180):
         with self.transaction() as db:
             row = db.execute("SELECT * FROM leases WHERE name=?", (name,)).fetchone()
@@ -122,11 +129,11 @@ class Store:
         with self.transaction() as db:
             db.execute("DELETE FROM leases WHERE name=? AND owner=?", (name, owner))
 
-    def create_run(self, state: RunState, daily_key: str | None = None):
+    def create_run(self, state: RunState, daily_key: str | None = None, *, status: str = "running"):
         with self.transaction() as db:
             db.execute("INSERT INTO runs(id,daily_key,local_day,mode,status,started_at,updated_at,checkpoint) "
                        "VALUES (?,?,?,?,?,?,?,?)", (state.run_id, daily_key, state.local_day, state.mode,
-                                                  "running", state.started_at, utcnow(), state.model_dump_json()))
+                                                  status, state.started_at, utcnow(), state.model_dump_json()))
 
     def checkpoint(self, state: RunState):
         with self.transaction() as db:
@@ -148,17 +155,30 @@ class Store:
             row = self.db.execute("SELECT * FROM runs WHERE daily_key=?", (key,)).fetchone()
             return dict(row) if row else None
 
+    def next_resumable(self, mode: str) -> str | None:
+        with self.lock:
+            row = self.db.execute(
+                "SELECT id FROM runs WHERE mode=? AND status IN ('running','interrupted') "
+                "AND id NOT GLOB 'eval_*' AND id NOT GLOB 'accept_*' "
+                "AND id NOT GLOB 'source-health*' AND id NOT GLOB 'ask_*' "
+                "ORDER BY started_at ASC,id ASC LIMIT 1", (mode,)).fetchone()
+            return row["id"] if row else None
+
     def runs(self, limit: int = 30) -> list[dict]:
         with self.lock:
             return [dict(r) for r in self.db.execute(
                 "SELECT id,mode,local_day,status,started_at,updated_at,report_path,error FROM runs "
-                "ORDER BY started_at DESC LIMIT ?", (min(limit, 100),))]
+                "WHERE id NOT GLOB 'ask_*' ORDER BY started_at DESC LIMIT ?", (min(limit, 100),))]
 
-    def report_catalog(self, *, page=1, page_size=12, query="", status="", kind="", start="", end=""):
+    def report_catalog(self, *, page=1, page_size=12, query="", status="", kind="", start="", end="",
+                       finished_research=False):
         kind_sql = ("CASE WHEN mode='demo' THEN 'demo' WHEN id GLOB 'eval_*' THEN 'evaluation' "
                     "WHEN id GLOB 'accept_*' THEN 'acceptance' WHEN id GLOB 'source-health*' "
                     "THEN 'diagnostic' ELSE 'research' END")
-        clauses, args = ["1=1"], []
+        clauses, args = ["id NOT GLOB 'ask_*'"], []
+        if finished_research:
+            clauses += ["status IN ('complete', 'partial')",
+                        "id NOT GLOB 'eval_*'", "id NOT GLOB 'accept_*'", "id NOT GLOB 'source-health*'"]
         for column, value, operator in (("status", status, "="), (kind_sql, kind, "="),
                                         ("local_day", start, ">="), ("local_day", end, "<=")):
             if value:
@@ -182,7 +202,8 @@ class Store:
 
     def all_runs(self):
         with self.lock:
-            return [dict(r) for r in self.db.execute("SELECT * FROM runs ORDER BY started_at DESC,id DESC")]
+            return [dict(r) for r in self.db.execute(
+                "SELECT * FROM runs WHERE id NOT GLOB 'ask_*' ORDER BY started_at DESC,id DESC")]
 
     def attach_report(self, run_id: str, path: str):
         with self.transaction() as db:
@@ -196,8 +217,8 @@ class Store:
     def overview_counts(self):
         with self.lock:
             return {name: self.db.execute(sql).fetchone()[0] for name, sql in {
-                "runs": "SELECT COUNT(*) FROM runs",
-                "reports": "SELECT COUNT(*) FROM runs WHERE status NOT IN ('running')",
+                "runs": "SELECT COUNT(*) FROM runs WHERE id NOT GLOB 'ask_*'",
+                "reports": "SELECT COUNT(*) FROM runs WHERE id NOT GLOB 'ask_*' AND status NOT IN ('running')",
                 "documents": "SELECT COUNT(*) FROM documents",
                 "claims": "SELECT COUNT(*) FROM claims",
                 "verified_claims": "SELECT COUNT(*) FROM claims WHERE json_extract(payload,'$.verdict')<>'unverified'",

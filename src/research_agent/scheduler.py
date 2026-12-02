@@ -16,9 +16,9 @@ async def scheduler_loop(harness: Harness):
     cfg = harness.settings.schedule
     while True:
         try:
-            unfinished = [r for r in harness.store.runs(100) if r["status"] in {"running", "interrupted"}]
+            unfinished = harness.store.next_resumable(harness.settings.mode)
             if unfinished:
-                await harness.run(resume_id=unfinished[-1]["id"])
+                await harness.run(resume_id=unfinished)
             elif cfg.enabled:
                 now = datetime.now(ZoneInfo(cfg.timezone))
                 due = now.replace(hour=cfg.hour, minute=cfg.minute, second=0, microsecond=0)

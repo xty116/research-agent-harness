@@ -145,3 +145,145 @@ async def test_empty_or_failed_sources_do_not_produce_complete_report(settings, 
     state = await h.run()
     assert store.get_run(state.run_id)["status"] == "partial"
     assert any(v["status"] == "error" for v in state.coverage.values())
+
+
+async def test_context_delay_cannot_dispatch_model_after_run_deadline(harness, store, monkeypatch):
+    from research_agent.domain import Plan, RunState
+    state = RunState(run_id='expired_context', local_day=store.billing_day(), mode='demo', prompt='Daily research')
+    store.create_run(state)
+    build = harness.context.build
+    calls = []
+
+    def context_that_consumes_remaining_time(*args, **kwargs):
+        result = build(*args, **kwargs)
+        monkeypatch.setattr(harness, 'remaining_seconds', lambda _: -1)
+        return result
+
+    async def generate(*args, **kwargs):
+        calls.append('provider_called')
+        return Plan(tasks=[])
+
+    monkeypatch.setattr(harness.context, 'build', context_that_consumes_remaining_time)
+    monkeypatch.setattr(harness.model, 'generate', generate)
+    with pytest.raises(TimeoutError, match='deadline'):
+        await harness._generate(state, 'plan', 'Plan the research', Plan, strong=True)
+    assert calls == []
+    assert store.usage(run_id=state.run_id, mode='demo')['requests'] == 0
+
+
+async def test_slow_semantic_context_falls_back_to_lexical_memory(harness, store, monkeypatch):
+    import threading
+
+    from research_agent.domain import Plan, RunState
+    state = RunState(run_id='slow_memory', local_day=store.billing_day(), mode='demo', prompt='Daily research')
+    store.create_run(state)
+    harness.settings.context.max_build_seconds = .01
+    build = harness.context.build
+    release, completed = threading.Event(), threading.Event()
+
+    def slow_hybrid(*args, **kwargs):
+        if kwargs.get('lexical_only'):
+            return build(*args, **kwargs)
+        try:
+            release.wait(.5)
+            return build(*args, **kwargs)
+        finally:
+            completed.set()
+
+    async def generate(*args, **kwargs):
+        return Plan(tasks=[])
+
+    monkeypatch.setattr(harness.context, 'build', slow_hybrid)
+    monkeypatch.setattr(harness.model, 'generate', generate)
+    try:
+        await harness._generate(state, 'plan', 'Plan', Plan)
+        assert not release.is_set()
+        assert any(e['kind'] == 'context_degraded' for e in store.events(state.run_id))
+    finally:
+        release.set()
+        assert await asyncio.to_thread(completed.wait, 1)
+
+
+async def test_model_failure_trace_identifies_stage_and_elapsed_time(harness, store, monkeypatch):
+    from research_agent.domain import Plan, RunState
+    state = RunState(run_id='stage_timeout', local_day=store.billing_day(), mode='demo', prompt='Daily research')
+    store.create_run(state)
+
+    async def timeout(*args, **kwargs):
+        raise TimeoutError()
+
+    monkeypatch.setattr(harness.model, 'generate', timeout)
+    with pytest.raises(TimeoutError):
+        await harness._generate(state, 'plan', 'Plan', Plan)
+    failed = [e for e in store.events(state.run_id) if e['kind'] == 'stage_failed'][-1]['payload']
+    assert failed['stage'] == 'plan' and failed['part'] == 'model'
+    assert failed['error_type'] == 'TimeoutError' and failed['elapsed_seconds'] >= 0
+
+
+async def test_quality_repair_does_not_regenerate_without_research_budget(harness, store, monkeypatch):
+    from research_agent.domain import ReportDraft, Review, ReviewIssue, RunState
+    state = RunState(run_id='repair_budget', local_day=store.billing_day(), mode='demo', prompt='Daily research')
+    store.create_run(state)
+    calls = []
+
+    async def model(*args, **kwargs):
+        stage = args[1]
+        calls.append(stage)
+        if stage == 'report':
+            return ReportDraft(headline='Bounded partial report')
+        if stage == 'critic':
+            return Review(factuality=6, completeness=6, citations=7, timeliness=8, actionability=6,
+                summary='Missing primary evidence', issues=[ReviewIssue(dimension='benchmark',
+                issue='Missing benchmark version', query='original benchmark version')])
+        raise AssertionError('No research capacity remains')
+
+    monkeypatch.setattr(harness.model, 'generate', model)
+    monkeypatch.setattr(store, 'usage', lambda **kwargs: {'usd': .20, 'search_credits': 0, 'requests': 1})
+    await harness._finalize(state)
+    assert calls.count('report') == 1
+    assert store.get_run(state.run_id)['status'] == 'partial'
+
+
+async def test_new_report_cannot_inherit_previous_drafts_review(harness, store, monkeypatch):
+    from research_agent.domain import ReportDraft, Review, RunState
+    state = RunState(run_id='stale_review', local_day=store.billing_day(), mode='demo', prompt='Daily research',
+        draft=ReportDraft(headline='Previous draft'),
+        review=Review(factuality=8, completeness=8, citations=8, timeliness=8, actionability=8,
+                      summary='Only reviewed the previous draft'))
+    store.create_run(state)
+
+    async def model(*args, **kwargs):
+        if args[1] == 'report':
+            return ReportDraft(headline='New draft awaiting review')
+        raise BudgetExceeded('No remaining critic capacity')
+
+    monkeypatch.setattr(harness.model, 'generate', model)
+    await harness._finalize(state)
+    assert state.review is None
+    assert store.get_run(state.run_id)['status'] == 'partial'
+
+
+async def test_quality_repair_without_new_evidence_keeps_existing_draft(harness, store, monkeypatch):
+    from research_agent.domain import ReportDraft, Review, ReviewIssue, RunState
+    state = RunState(run_id='repair_no_progress', local_day=store.billing_day(), mode='demo', prompt='Daily research')
+    store.create_run(state)
+    calls = []
+
+    async def model(*args, **kwargs):
+        stage = args[1]
+        calls.append(stage)
+        if stage == 'report':
+            return ReportDraft(headline='Evidence unchanged')
+        return Review(factuality=6, completeness=6, citations=7, timeliness=8, actionability=6,
+            summary='Missing primary evidence', issues=[ReviewIssue(dimension='benchmark',
+            issue='Missing benchmark version', query='original benchmark version')])
+
+    async def no_progress(_):
+        return
+
+    monkeypatch.setattr(harness.model, 'generate', model)
+    monkeypatch.setattr(harness, '_research', no_progress)
+    await harness._finalize(state)
+    assert calls == ['report', 'critic']
+    assert state.tasks and all(t.status == 'deferred' for t in state.tasks)
+    assert store.get_run(state.run_id)['status'] == 'partial'

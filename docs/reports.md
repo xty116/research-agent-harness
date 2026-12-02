@@ -13,7 +13,7 @@
 终态研究与评测写入 `reports/{live|demo}/DATE-RUN.*`：
 
 - `.md`：中文可阅读版。
-- `.report.json`：标准化交付视图，包含 schema_version、run_id、day、mode、kind、status、scope、findings、recommendations、claims、sources、channels、tasks、quality、warnings、usage、stages。
+- `.report.json`：标准化交付视图，包含 schema_version、run_id、day、mode、kind、status、scope、findings、recommendations、claims、sources、channels、tasks、quality、warnings、usage、stages、leads、diagnostics。
 - `.json`：完整 RunState，保留旧调试与恢复接口；不会与标准化 JSON 混用。
 - `.html`：内嵌 CSS，无 JavaScript/CDN，保存后可离线阅读；链接指向原始证据页面。
 
@@ -36,6 +36,7 @@ uv run research-agent repair-reports --demo
 | 路由 | 内容 |
 | --- | --- |
 | `/` | 最近正式研究、当天费用、五通道状态、七日节奏与待办 |
+| `/workbench` | 查看今日进度、启动日报、选择已结束报告追问或对比 |
 | `/reports` | 全历史检索与分页 |
 | `/runs/{id}`、`/runs/{id}/report` | 报告阅读页 |
 | `/runs/{id}?tab=evidence` | 来源资料与本地不可变证据版本 |
@@ -69,6 +70,12 @@ uv run research-agent repair-reports --demo
 | `/api/skills` | Skill 元数据 |
 | `/api/docs` | OpenAPI 交互文档 |
 
-健康检查不进行付费调用，不保证上游额度和内容质量。没有启动任务、修改配置或删除数据的 HTTP 接口。页面对外部内容自动转义，链接只允许无内嵌凭据的 HTTP(S)，并设置 CSP、nosniff、no-referrer 与禁止嵌入头。
+健康检查不进行付费调用。页面对外部内容自动转义，链接只允许无内嵌凭据的 HTTP(S)，并设置 CSP、nosniff、no-referrer 与禁止嵌入头。
+
+工作台通过 `GET /api/workbench/daily/{id}` 按事件游标获取进度。`POST /api/workbench/daily` 与定时调度共用同一个本地日期键，已有记录时直接返回。`POST /api/workbench/answer` 接收所选报告 ID、问题与最多三条对话上下文。原文只从所选报告关联的已核验摘录中筛选，回答的引用编号必须出自本次提供的资料。真实问答共享当天模型预算，问答记录与业务报告分开。合成模式返回固定证据摘录以展示交互。两个写入接口都只接受本机同源请求。
 
 本地看板能够展示真实原文和原始状态，备份/截图/分享前需确认内容。仓库 `examples/` 只包含明确标记的合成报告。
+
+## 未核验线索与阶段诊断
+
+报告会展示最多 12 条已通过初筛、尚未完成断言核验的来源标题与原始片段，按业务方向穿插，保留日期和来源链接。该区域明确为“已采集、尚未核验的线索”，不计入研究发现或可执行建议。`diagnostics` 包含采集条目、初筛保留数量、最后阶段及已记录的失败部位；历史缺失的阶段耗时不凭空补写。超时报告可以有可阅读的采集结果，同时维持 partial 和零条已核验结论。

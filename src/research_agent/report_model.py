@@ -19,7 +19,10 @@ KINDS = {"research": "日度研究", "acceptance": "单任务验收", "evaluatio
 PHASES = {"scan": "采集线索", "plan": "制定计划", "research": "研究取证", "report": "综合报告",
           "review": "质量评审", "done": "已结束"}
 REASONS = {"model_finished": "模型结束研究", "research_finished": "研究阶段结束", "budget_reserve": "已保护报告预算",
-           "time_reserve": "已达到研究时间限制", "step_limit": "已达到执行步数限制", "execution_error": "执行遇到异常"}
+           "time_reserve": "已达到研究时间限制", "step_limit": "已达到执行步数限制", "execution_error": "执行遇到异常",
+           "deadline_exhausted": "运行时限已耗尽，已停止后续模型调用"}
+STAGES = {"triage": "线索初筛", "plan": "研究规划", "controller": "研究决策", "report": "报告综合",
+          "critic": "质量评审", "claim_assessment": "断言核验", "conflict_adjudication": "冲突裁决"}
 
 
 def kind_of(row: dict) -> str:
@@ -43,12 +46,18 @@ def safe_url(value: str) -> str:
 
 def human_issue(value: str) -> str:
     lower = value.lower()
+    if "provider http 402" in lower:
+        return "模型服务返回余额不足（HTTP 402）。"
+    if "provider http 401" in lower:
+        return "模型服务拒绝认证（HTTP 401）。"
     if "432" in value or "usage limit" in lower:
         return "全网检索额度已用尽，需要恢复搜索账户额度。"
     if "budget" in lower and ("reached" in lower or "exhaust" in lower):
         return "已达到本次或当日预算限制，未完成内容保留为待跟进。"
     if "context" in lower and "budget" in lower:
         return "上下文材料超过当次调用限制，本次未完成自动综合。"
+    if "deadline" in lower or "timeouterror" in lower:
+        return "研究过程超时；已保留采集线索与未完成任务，尚未形成的结论不作补写。"
     if "source web:" in lower and "failed" in lower:
         dimension = next((v for k, v in DIMENSIONS.items() if k in lower), "部分方向")
         return f"{dimension} 的全网检索未完成，相关发现需要补充证据。"
@@ -108,6 +117,23 @@ def report_bundle(state: RunState, store, status: str, draft: ReportDraft, metad
                 "kind": d.kind, "dimension": d.dimension, "published_at": d.published_at,
                 "fetched_at": d.fetched_at, "characters": len(d.text)} for d in by_id.values()]
     sources_by_id = {d["id"]: d for d in sources}
+    cited_urls = {by_id[c["document_id"]].url for r in raw_claims for c in r["payload"]["citations"]
+                  if c["document_id"] in by_id}
+    # A discovery digest preserves usable partial delivery without promoting metadata to verified facts.
+    candidates = [by_id[i] for i in state.candidate_ids if i in by_id and by_id[i].url not in cited_urls]
+    candidates.sort(key=lambda d: -state.candidate_scores.get(d.id, {}).get("importance", 3))
+    groups = [[d for d in candidates if state.candidate_scores.get(d.id, {}).get("dimension", d.dimension) == dimension]
+              for dimension in DIMENSIONS]
+    ordered = [group[i] for i in range(max((len(g) for g in groups), default=0)) for group in groups if i < len(group)]
+    seen_urls, leads = set(), []
+    for d in ordered:
+        if d.url in seen_urls:
+            continue
+        seen_urls.add(d.url)
+        leads.append({**sources_by_id[d.id], "excerpt": " ".join(d.text.split())[:320], "verdict": "unverified",
+                      "dimension": state.candidate_scores.get(d.id, {}).get("dimension", d.dimension)})
+        if len(leads) == 12:
+            break
     claims = []
     latest = {record["question_key"]: record["id"] for record in raw_claims}
     for record in raw_claims:
@@ -138,6 +164,14 @@ def report_bundle(state: RunState, store, status: str, draft: ReportDraft, metad
     except (ValueError, TypeError):
         elapsed = 0
     warnings = list(dict.fromkeys(draft.limitations + state.warnings + ([metadata["error"]] if metadata.get("error") else [])))
+    failed = next((e["payload"] for e in reversed(events) if e["kind"] == "stage_failed"), {})
+    last_context = next((e["payload"] for e in reversed(events) if e["kind"] == "context"), {})
+    last_stage = failed.get("stage") or last_context.get("stage", "")
+    diagnostics = {"last_stage": last_stage, "last_stage_label": STAGES.get(last_stage, last_stage),
+                   "failed_part": failed.get("part", ""), "error_type": failed.get("error_type", ""),
+                   "message": human_issue(failed["message"]) if failed.get("message") else "",
+                   "collected_items": sum(c["items"] for c in channel_summary(state.coverage)),
+                   "retained_candidates": len(state.candidate_ids), "assessed_claims": len(raw_claims)}
     if kind == "demo":
         scope = "合成演示：内容与决策为离线回放，不是实际情报或真实模型能力评估。"
     elif kind == "evaluation":
@@ -154,10 +188,13 @@ def report_bundle(state: RunState, store, status: str, draft: ReportDraft, metad
             "finish_reason": state.finish_reason, "steps": state.steps,
             "origin": origin,
             "summary": draft.findings[0].text if draft.findings else
-                       ("已记录评测结果，查看每个案例的预期与实际判定。" if cases else "本次尚未形成可交付的已核验发现；这不等于外部没有新进展。"),
+                       ("已记录评测结果，查看每个案例的预期与实际判定。" if cases else
+                        f"本次保留 {len(state.candidate_ids)} 条候选材料，先交付 {len(leads)} 条尚未核验的线索；已核验结论仍为空。" if leads else
+                        "本次尚未形成可交付的已核验发现；这不等于外部没有新进展。"),
             "findings": [f.model_dump() for f in draft.findings],
             "recommendations": [r.model_dump() for r in draft.recommendations],
-            "claims": claims, "sources": sources, "channels": channel_summary(state.coverage),
+            "claims": claims, "sources": sources, "leads": leads, "diagnostics": diagnostics,
+            "channels": channel_summary(state.coverage),
             "coverage": state.coverage, "tasks": [t.model_dump() for t in state.tasks],
             "warnings": warnings, "quality": state.review.model_dump() if state.review else None,
             "quality_passed": state.review.passed if state.review else False,
@@ -166,6 +203,6 @@ def report_bundle(state: RunState, store, status: str, draft: ReportDraft, metad
             "requested_models": sorted({e["payload"].get("model", "") for e in events if e["kind"] == "model_usage"}),
             "provider_models": sorted({e["payload"].get("provider_model", "") for e in events if e["kind"] == "model_usage"}),
             "loaded_skills": state.loaded_skills, "events_count": len(events),
-            "counts": {"findings": len(draft.findings), "claims": len(claims), "sources": len(sources),
+            "counts": {"findings": len(draft.findings), "claims": len(claims), "sources": len(sources), "leads": len(leads),
                        "tasks_done": sum(t.status == "done" for t in state.tasks), "tasks": len(state.tasks),
                        "channels_ok": sum(c["status"] == "ok" for c in channel_summary(state.coverage))}}

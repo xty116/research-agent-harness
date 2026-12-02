@@ -144,3 +144,22 @@ def test_recommendation_cannot_use_superseded_evidence(store):
     state.claim_ids = [old, new]
     draft = ReportDraft(headline='Revised evidence', recommendations=[{'priority': 'P0', 'action': 'Acquire dataset', 'basis_claim_ids': [old]}])
     assert 'Recommendation uses a superseded claim revision' in validate_report(draft, state, store)
+
+
+def test_failed_scheduled_run_delivers_labeled_leads_without_inventing_facts(settings, store):
+    from research_agent.reporting import write_report
+    state = record(store, 'scheduled_timeout')
+    state.draft = None
+    state.finish_reason = 'execution_error'
+    state.warnings = ['Execution interrupted: TimeoutError: ']
+    document = store.save_document(state.run_id, Document(url='https://example.com/new-paper',
+        title='New paper collected before the run stalled', text='A research lead awaiting primary-source verification.',
+        source='papers', kind='metadata', published_at=state.local_day))
+    state.candidate_ids = [document.id]
+    store.finish(state, 'partial')
+    path = write_report(state, settings, store, 'partial')
+    data = json.loads(path.with_suffix('.report.json').read_text())
+    assert data['findings'] == [] and data['claims'] == [] and data['status'] == 'partial'
+    assert len(data.get('leads', [])) == 1
+    assert document.title in path.with_suffix('.html').read_text()
+    assert '尚未核验的线索' in path.read_text()

@@ -20,13 +20,19 @@ def main():
     run.add_argument("--resume")
     run.add_argument("--scheduled", action="store_true")
     run.add_argument("--fail-on-partial", action="store_true", help="Exit with code 2 if the report is partial")
-    serve = sub.add_parser("serve", help="Serve the read-only dashboard and daily scheduler")
+    serve = sub.add_parser("serve", help="Serve the local research workbench and daily scheduler")
     serve.add_argument("--demo", action="store_true")
     sub.add_parser("doctor", help="Check local configuration without paid requests")
     repair = sub.add_parser("repair-reports", help="Generate missing report artifacts without calling models")
     repair.add_argument("--force", action="store_true")
     repair.add_argument("--demo", action="store_true")
-    sub.add_parser("evaluate", help="Run four synthetic labeled evidence cases against the real model; paid usage is budgeted")
+    evaluation = sub.add_parser("evaluate", help="Run budgeted, labeled verification against the real model")
+    evaluation.add_argument("--suite", choices=["smoke", "domain"], default="smoke")
+    evaluation.add_argument("--offset", type=int, default=0)
+    evaluation.add_argument("--limit", type=int)
+    evaluation.add_argument("--concurrency", type=int, choices=range(1, 9), default=4)
+    retrieval = sub.add_parser("evaluate-retrieval", help="Compare FTS and hybrid recall on a local labeled corpus")
+    retrieval.add_argument("--output", type=Path)
     archive = sub.add_parser("archive-task", help="Administratively retire a question without claiming it was resolved")
     archive.add_argument("task_id")
     archive.add_argument("--reason", required=True)
@@ -36,6 +42,11 @@ def main():
     backup = sub.add_parser("backup", help="Create a consistent SQLite backup")
     backup.add_argument("destination", type=Path)
     args = parser.parse_args()
+    if args.command == "evaluate":
+        if args.offset < 0 or (args.limit is not None and args.limit < 1):
+            parser.error("Evaluation offset must be nonnegative and limit must be positive")
+        if args.suite == "smoke" and (args.offset or args.limit is not None):
+            parser.error("Evaluation slices require --suite domain")
     settings = load_settings(args.config)
     if getattr(args, "demo", False):
         settings.mode = "demo"
@@ -48,6 +59,16 @@ def main():
         configure_logging(settings)
         uvicorn.run(create_app(settings), host=settings.web.host, port=settings.web.port,
                     log_config=None, log_level="info", access_log=False)
+        return
+    if args.command == "evaluate-retrieval":
+        from .evaluation import evaluate_retrieval
+
+        result = evaluate_retrieval(settings)
+        serialized = json.dumps(result, ensure_ascii=False, indent=2)
+        if args.output:
+            args.output.write_text(serialized + "\n")
+        print(json.dumps({**result, "measurements": {
+            name: value["metrics"] for name, value in result["measurements"].items()}}, ensure_ascii=False, indent=2))
         return
 
     async def execute():
@@ -72,7 +93,8 @@ def main():
                 print(json.dumps(checks, ensure_ascii=False, indent=2))
             elif args.command == "evaluate":
                 from .evaluation import evaluate
-                result = await evaluate(h)
+                result = await evaluate(h, suite=args.suite, offset=args.offset, limit=args.limit,
+                                        concurrency=args.concurrency)
                 print(json.dumps({k: v for k, v in result.items() if k != "cases"}, ensure_ascii=False, indent=2))
                 if result["passed"] != result["total"]:
                     raise SystemExit(2)

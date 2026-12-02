@@ -75,13 +75,13 @@ class Memory:
                 db.execute("INSERT OR REPLACE INTO vectors VALUES (?,?,?)",
                            (doc.id, self.settings.memory.embedding_model, json.dumps(vector)))
 
-    def recall(self, query: str, limit: int | None = None) -> list[dict]:
+    def recall(self, query: str, limit: int | None = None, *, semantic: bool = True) -> list[dict]:
         limit = limit or self.settings.memory.recall_limit
         found = self.store.search_documents(terms(query), limit * 2)
         with self.store.lock:
             rows = self.store.db.execute("SELECT document_id,vector FROM vectors WHERE model=?",
                                          (self.settings.memory.embedding_model,)).fetchall()
-        vectors = self._embed([query], query=True) if rows else []
+        vectors = self._embed([query], query=True) if rows and semantic else []
         semantic_ids = []
         if vectors:
             import json

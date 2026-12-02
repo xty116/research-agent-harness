@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import uuid
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -20,8 +21,9 @@ from .domain import (
     RunState,
     digest,
 )
-from .errors import safe_error
+from .errors import RunDeadlineExceeded, safe_error
 from .memory import Memory
+from .power import RunPowerGuard
 from .providers import Sources
 from .reporting import fallback_draft, validate_report, write_report
 from .settings import ROOT, Settings, StrictModel, Watchlist
@@ -113,7 +115,32 @@ class Harness:
         return self.settings.budget.max_seconds - elapsed
 
     async def _generate(self, state, stage, instructions, schema, *, strong=False, report=False, extra=None):
-        context = await asyncio.to_thread(self.context.build, state, tool_catalog(), stage, extra)
+        started = datetime.now(UTC)
+        self.store.event(state.run_id, "stage_started", {"stage": stage, "part": "context"})
+        try:
+            if self.remaining_seconds(state) <= 5:
+                raise RunDeadlineExceeded(f"Run deadline exhausted before {stage} context")
+            # The worker reads a snapshot, so a timed-out worker cannot race task/state updates.
+            snapshot = state.model_copy(deep=True)
+            try:
+                async with asyncio.timeout(min(self.settings.context.max_build_seconds,
+                                               self.remaining_seconds(state) - 5)):
+                    context = await asyncio.to_thread(self.context.build, snapshot, tool_catalog(), stage, extra)
+            except TimeoutError as exc:
+                if self.remaining_seconds(state) <= 5:
+                    raise RunDeadlineExceeded(f"Run deadline exhausted while preparing {stage} context") from exc
+                self.store.event(state.run_id, "context_degraded", {"stage": stage,
+                                 "reason": "Context preparation timed out; retrying with lexical memory only"})
+                async with asyncio.timeout(min(3, self.remaining_seconds(state) - 5)):
+                    context = await asyncio.to_thread(self.context.build, snapshot, tool_catalog(), stage,
+                                                       extra, lexical_only=True)
+            # A sleep/wake cycle can consume wall time while the executor's clock is suspended.
+            if self.remaining_seconds(state) <= 5:
+                raise RunDeadlineExceeded(f"Run deadline exhausted after {stage} context; model not dispatched")
+        except Exception as exc:
+            self._stage_event(state, stage, "context", started, exc)
+            raise
+        self._stage_event(state, stage, "context", started)
         # IDs disclosed by memory are observed evidence too, not fabricated references.
         disclosed = [r["id"] for r in context["historical_memory"]]
         disclosed += [c["document_id"] for row in context["historical_conclusions"] for c in row["citations"]]
@@ -124,17 +151,43 @@ class Harness:
                 self.store.save_document(state.run_id, doc)
         self.store.checkpoint(state)
         self.store.event(state.run_id, "context", {"stage": stage, **context["context_accounting"]})
-        timeout = min(self.settings.llm.timeout_seconds * (self.settings.llm.retries + 1) + 10,
-                      max(1, self.remaining_seconds(state)))
-        async with asyncio.timeout(timeout):
-            return await self.model.generate(state, stage, instructions, context, schema, strong=strong, report=report)
+        return await self._call_model(state, stage, instructions, context, schema, strong=strong, report=report)
 
-    async def run(self, resume_id: str | None = None, scheduled: bool = False) -> RunState:
+    def _stage_event(self, state, stage, part, started, error=None):
+        payload = {"stage": stage, "part": part,
+                   "elapsed_seconds": round((datetime.now(UTC) - started).total_seconds(), 3),
+                   "remaining_seconds": round(self.remaining_seconds(state), 3)}
+        if error:
+            payload.update(error_type=type(error).__name__, message=safe_error(error))
+        self.store.event(state.run_id, "stage_failed" if error else "stage_finished", payload)
+
+    async def _call_model(self, state, stage, instructions, context, schema, *, strong=False, report=False):
+        started = datetime.now(UTC)
+        self.store.event(state.run_id, "stage_started", {"stage": stage, "part": "model"})
+        try:
+            remaining = self.remaining_seconds(state)
+            if remaining <= 5:
+                raise RunDeadlineExceeded(f"Run deadline exhausted before {stage} model dispatch")
+            timeout = min(self.settings.llm.timeout_seconds * (self.settings.llm.retries + 1) + 10,
+                          remaining)
+            async with asyncio.timeout(timeout):
+                result = await self.model.generate(state, stage, instructions, context, schema,
+                                                   strong=strong, report=report)
+        except Exception as exc:
+            self._stage_event(state, stage, "model", started, exc)
+            raise
+        self._stage_event(state, stage, "model", started)
+        return result
+
+    async def run(self, resume_id: str | None = None, scheduled: bool = False, *,
+                  on_started: Callable[[str], None] | None = None) -> RunState:
         day = datetime.now(ZoneInfo(self.settings.schedule.timezone)).date().isoformat()
         lease_name = "research:" + self.settings.mode
         owner = uuid.uuid4().hex
         self.store.acquire(lease_name, owner)
         heartbeat = asyncio.create_task(self._heartbeat(lease_name, owner))
+        power = RunPowerGuard(self.settings.mode == "live" and self.settings.schedule.prevent_idle_sleep_during_run,
+                              self.settings.budget.max_seconds + 30)
         state = None
         try:
             if resume_id:
@@ -153,6 +206,9 @@ class Harness:
                                  prompt=self.watchlist.daily_prompt, loaded_skills=["research-planning"])
                 self.store.create_run(state, key)
                 self.store.event(state.run_id, "started", {"mode": state.mode, "daily_key": key})
+            if on_started is not None:
+                on_started(state.run_id)
+            self.store.event(state.run_id, "power_guard", await power.start())
             try:
                 await self._drive(state)
             except asyncio.CancelledError:
@@ -166,11 +222,12 @@ class Harness:
                 raise
             except Exception as exc:
                 state.warnings.append(f"Execution interrupted: {safe_error(exc)}")
-                state.finish_reason = "execution_error"
+                state.finish_reason = "deadline_exhausted" if isinstance(exc, RunDeadlineExceeded) else "execution_error"
                 self.store.event(state.run_id, "error", {"type": type(exc).__name__, "message": safe_error(exc)})
                 await self._finalize(state, force_partial=True, allow_model=False)
             return state
         finally:
+            await power.close()
             heartbeat.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await heartbeat
@@ -278,7 +335,7 @@ class Harness:
                    "topics": [t.model_dump() for t in self.watchlist.topics],
                    "documents": [{"id": d.id, "title": d.title[:150], "text": d.text[:160],
                                   "date": d.published_at, "source": d.source} for d in docs]}
-        result = await self.model.generate(state, "triage", "Classify research relevance, business importance "
+        result = await self._call_model(state, "triage", "Classify research relevance, business importance "
                                            "(1-5), dimension and public entities. Return JSON for each observed id.",
                                            context, Triage)
         known = {d.id for d in docs}
@@ -382,6 +439,8 @@ class Harness:
                 state.report_attempts += 1
                 state.draft = await self._generate(state, "report", REPORT_INSTRUCTIONS, ReportDraft,
                                                    strong=True, report=True)
+                # Reviews belong to one draft. A failed new review must not expose an older score.
+                state.review = None
                 self.store.event(state.run_id, "report_draft", state.draft.model_dump())
                 errors = validate_report(state.draft, state, self.store)
                 if errors:
@@ -394,27 +453,47 @@ class Harness:
                                                     strong=True, report=True,
                                                     extra={"draft": state.draft.model_dump()})
                 # One bounded quality repair, chosen by the same controller.
-                if not state.review.passed and state.report_attempts < 2 and self.remaining_seconds(state) > 80:
+                if not state.review.passed and state.report_attempts < 2:
+                    followups = []
                     for issue in [i for i in state.review.issues if i.blocking][:2]:
                         if issue.query and len(state.tasks) < 8:
                             dimension = issue.dimension if issue.dimension in {"benchmark", "competitor", "talent", "supplier"} else "benchmark"
                             task = ResearchTask(id="task_" + digest(issue.query), dimension=dimension,
                                                 goal=issue.issue, priority=4, reason=("Critic follow-up query: " + issue.query)[:300],
                                                 missing=[issue.issue], done_when="Resolve the named review gap with quoted evidence")
+                            if any(t.id == task.id for t in state.tasks):
+                                continue
                             self.store.save_task(state.run_id, task)
                             state.tasks.append(task)
-                    state.warnings.append("Critic requested targeted repair")
-                    state.phase = "research"
-                    self.store.checkpoint(state)
-                    await self._research(state)
-                    await self._finalize(state, force_partial=force_partial)
-                    return
+                            followups.append(task.id)
+                    usage = self.store.usage(run_id=state.run_id, mode=state.mode)
+                    capacity = (usage["usd"] < self.settings.budget.per_run_usd - self.settings.budget.report_reserve_usd
+                                and self.remaining_seconds(state) > 80
+                                and state.steps < self.settings.budget.max_steps)
+                    if followups and capacity:
+                        state.warnings.append("Critic requested targeted repair")
+                        state.phase = "research"
+                        self.store.checkpoint(state)
+                        before = (set(state.evidence_ids), set(state.claim_ids), len(state.observations))
+                        await self._research(state)
+                        observed = any(o.status == "ok" and o.document_ids
+                                       for o in state.observations[before[2]:])
+                        if set(state.evidence_ids) != before[0] or set(state.claim_ids) != before[1] or observed:
+                            await self._finalize(state, force_partial=force_partial)
+                            return
+                    reason = "No research capacity or targeted query" if not (followups and capacity) else "No new evidence"
+                    self.store.event(state.run_id, "quality_repair_skipped", {"reason": reason, "followups": followups})
+                    state.warnings.append("Quality repair deferred: " + reason)
         except Exception as exc:
             state.warnings.append(f"Report/review incomplete: {safe_error(exc)}")
             force_partial = True
         if state.draft is None:
             state.draft = fallback_draft(state, self.store)
             force_partial = True
+        # Follow-ups created during review remain durable even when a repair cannot run.
+        for task in state.tasks:
+            if task.status not in {"done", "deferred"}:
+                self.store.defer_task(state.run_id, task, self.settings.memory.retry_after_hours)
         failed_sources = any(v.get("status") != "ok" for v in state.coverage.values()) or len(state.coverage) < 8
         unresolved = any(t.status != "done" for t in state.tasks)
         passed = state.review is not None and state.review.passed

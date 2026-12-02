@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from research_agent.context import token_upper_bound
 from research_agent.domain import Document, ReportDraft, RunState
 from research_agent.providers import DeepSeekModel, ModelError
+from research_agent.store import Store
 from research_agent.tools import tool_catalog
 from research_agent.web import create_app
 
@@ -114,3 +115,33 @@ async def test_dashboard_report_and_events_are_read_only_and_escape_sources(harn
         assert "&lt;script&gt;alert" in text
         assert "<script>alert" not in text
         assert "合成" in client.get(f"/runs/{state.run_id}/report").text
+
+
+def test_controller_sees_argument_constraints_and_only_loaded_skill_tools(harness, store):
+    state = new_state(store)
+    context = harness.context.build(state, tool_catalog(), 'controller')
+    names = {tool['name'] for tool in context['tool_catalog']}
+    assert 'load_skill' in names and 'read_paper' not in names
+    state.loaded_skills += ['web-research', 'evidence-review']
+    context = harness.context.build(state, tool_catalog(), 'controller')
+    catalog = {tool['name']: tool for tool in context['tool_catalog']}
+    assert 'document_id' in catalog['read_paper']['required']
+    assert catalog['assess_claim']['arguments']['claim']['maxLength'] == 500
+    assert catalog['assess_claim']['arguments']['document_ids']['minItems'] == 1
+
+
+def test_readiness_after_separate_cli_connection_writes_documents(harness, store, settings):
+    state = new_state(store)
+    store.save_document(state.run_id, Document(url='https://example.com/old', title='Old evidence',
+        text='Initial benchmark evidence', source='test'))
+    with TestClient(create_app(settings, harness, schedule=False)) as client:
+        assert client.get('/health/ready').json()['database'] == 'ok'
+        writer = Store(store.path)
+        try:
+            writer.save_document(state.run_id, Document(url='https://example.com/new', title='New evidence',
+                text='Updated benchmark evidence', source='test'))
+        finally:
+            writer.close()
+        health = client.get('/health/ready').json()
+        assert health['database'] == 'ok' and health['status'] == 'ready'
+        assert len(store.search_documents(['benchmark'])) == 2

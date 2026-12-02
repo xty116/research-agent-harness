@@ -46,6 +46,7 @@ class BudgetSettings(StrictModel):
 
 
 class ContextSettings(StrictModel):
+    max_build_seconds: float = Field(default=20, ge=.01, le=120)
     max_input_tokens: int = Field(default=24000, ge=3000)
     max_evidence_tokens: int = Field(default=4500, ge=200)
     max_memory_tokens: int = Field(default=1800, ge=100)
@@ -70,6 +71,7 @@ class SourceSettings(StrictModel):
 
 class ScheduleSettings(StrictModel):
     enabled: bool = True
+    prevent_idle_sleep_during_run: bool = True
     timezone: str = "Australia/Sydney"
     hour: int = Field(default=8, ge=0, le=23)
     minute: int = Field(default=30, ge=0, le=59)

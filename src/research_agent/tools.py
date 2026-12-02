@@ -96,11 +96,17 @@ CONTROL = {"load_skill", "unload_skill", "read_reference", "finish", "complete_t
 
 
 def tool_catalog() -> list[dict]:
-    return [{"name": name, "description": description,
-             "arguments": {key: spec.get("type", "structured")
-                           for key, spec in model.model_json_schema().get("properties", {}).items()},
-             "required": model.model_json_schema().get("required", [])}
-            for name, (model, description) in SPECS.items()]
+    catalog = []
+    for name, (model, description) in SPECS.items():
+        schema = model.model_json_schema()
+        row = {"name": name, "description": description,
+               "arguments": {key: {k: v for k, v in spec.items() if k != "title"}
+                             for key, spec in schema.get("properties", {}).items()},
+               "required": schema.get("required", [])}
+        if schema.get("$defs"):
+            row["$defs"] = schema["$defs"]
+        catalog.append(row)
+    return catalog
 
 
 def validate_assessment(assessment: ClaimAssessment, documents: list[Document]) -> ClaimAssessment:
@@ -118,6 +124,34 @@ def validate_assessment(assessment: ClaimAssessment, documents: list[Document]) 
         if all(docs[c.document_id].kind == "snippet" for c in relevant):
             raise ValueError("Search snippets alone cannot establish a verified verdict; fetch a primary page")
     return assessment
+
+
+async def assess_with_evidence(model, skills, state, task, claim, entity, docs, *, report=False):
+    context = {"claim": claim, "entity": entity, "goal": task.goal, "missing_fields": task.missing,
+               "evidence": [{"id": d.id, "title": d.title, "url": d.url, "kind": d.kind,
+                             "text": excerpt(d.text, claim, 1800), "date": d.published_at} for d in docs],
+               "verification_rules": skills.get("evidence-review").body}
+    if task.dimension == "benchmark":
+        context["benchmark_rules"] = skills.get("benchmark-verification").body
+    assessment = await model.generate(
+        state, "claim_assessment", "Evaluate only the exact stated claim. Use exact quotes. "
+        "A missing version, scope or measurement makes a broader claim unverified. "
+        "Separate search snippets from primary material. resolved_gaps may only contain exact strings "
+        "from missing_fields; omit any that remain unresolved. Preserve the exact input claim. Output JSON.",
+        context, ClaimAssessment, report=report)
+    if assessment.verdict == "contradict":
+        context["initial_assessment"] = assessment.model_dump()
+        assessment = await model.generate(
+            state, "conflict_adjudication", "Adjudicate the conflict against the quoted primary evidence. "
+            "Preserve the exact claim, distinguish contradiction from missing evidence, and output JSON.",
+            context, ClaimAssessment, strong=True, report=report)
+    if normalized(assessment.claim) != normalized(claim):
+        raise ValueError("Assessment changed the claim under review")
+    validate_assessment(assessment, docs)
+    # Only declared fields can affect task completion. Extra model metadata cannot invalidate grounded evidence.
+    allowed = set(task.missing) if assessment.verdict != "unverified" else set()
+    resolved = list(dict.fromkeys(gap for gap in assessment.resolved_gaps if gap in allowed))
+    return assessment.model_copy(update={"resolved_gaps": resolved})
 
 
 class ToolExecutor:
@@ -227,29 +261,7 @@ class ToolExecutor:
             if not set(args.document_ids) <= known:
                 raise ValueError("Evidence was not observed in this run")
             docs = self.store.documents(args.document_ids)
-            context = {"claim": args.claim, "entity": args.entity, "goal": task.goal,
-                       "missing_fields": task.missing,
-                       "evidence": [{"id": d.id, "title": d.title, "url": d.url, "kind": d.kind,
-                                     "text": excerpt(d.text, args.claim, 1800), "date": d.published_at} for d in docs],
-                       "verification_rules": self.skills.get("evidence-review").body}
-            if task.dimension == "benchmark":
-                context["benchmark_rules"] = self.skills.get("benchmark-verification").body
-            assessment = await self.model.generate(
-                state, "claim_assessment", "Evaluate only the exact stated claim. Use exact quotes. "
-                "A missing version, scope or measurement makes a broader claim unverified. "
-                "Separate search snippets from primary material. resolved_gaps may only contain exact strings "
-                "from missing_fields; omit any that remain unresolved. Preserve the exact input claim. Output JSON.", context, ClaimAssessment)
-            if assessment.verdict == "contradict":
-                context["initial_assessment"] = assessment.model_dump()
-                assessment = await self.model.generate(
-                    state, "conflict_adjudication", "Adjudicate the conflict against the quoted primary evidence. "
-                    "Preserve the exact claim, distinguish contradiction from missing evidence, and output JSON.",
-                    context, ClaimAssessment, strong=True)
-            if normalized(assessment.claim) != normalized(args.claim):
-                raise ValueError("Assessment changed the claim under review")
-            validate_assessment(assessment, docs)
-            if not set(assessment.resolved_gaps) <= set(task.missing):
-                raise ValueError("Assessment resolved a gap not present in the task")
+            assessment = await assess_with_evidence(self.model, self.skills, state, task, args.claim, args.entity, docs)
             cid = self.store.save_claim(state.run_id, task.id, assessment)
             state.claim_ids.append(cid)
             if assessment.verdict != "unverified":

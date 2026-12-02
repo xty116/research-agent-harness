@@ -2,6 +2,10 @@ import os
 import re
 
 
+class RunDeadlineExceeded(TimeoutError):
+    """The persisted run's wall-clock deadline elapsed before another paid action."""
+
+
 def safe_error(exc: Exception) -> str:
     text = str(exc)
     for key in ("DEEPSEEK_API_KEY", "TAVILY_API_KEY", "GITHUB_TOKEN", "OPENALEX_API_KEY", "HF_TOKEN"):

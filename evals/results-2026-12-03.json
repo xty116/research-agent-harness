@@ -1,0 +1,1704 @@
+{
+  "date": "2026-12-03",
+  "claims": {
+    "before": {
+      "cases": [
+        {
+          "id": "pebble-region-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "rook-author-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "forge-ci-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "harbor-split-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "nereid-pilot-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "kestrel-beta-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "boreal-coverage-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "nova-rank-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "forge-ci-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "harbor-split-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "cedar-subset-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "orion-context-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "nova-rank-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "umber-transfer-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "alder-requote-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "boreal-coverage-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "glint-unit-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "ember-version-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "umber-transfer-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "alder-requote-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "boreal-coverage-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "orion-context-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "xenon-audit-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "harbor-split-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "sable-jobs-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "rook-author-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "nereid-pilot-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "willow-delivery-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "yarrow-license-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "velvet-list-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "tamarind-advisor-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "sable-jobs-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "kestrel-beta-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "marble-usage-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "pebble-region-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "ember-version-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "quartz-appointment-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "quartz-appointment-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "cedar-subset-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "tamarind-advisor-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "glint-unit-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "alder-requote-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "yarrow-license-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "umber-transfer-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "marble-usage-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "sable-jobs-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "lattice-license-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "marble-usage-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "zenith-sla-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "nereid-pilot-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "rook-author-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "nova-rank-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "orion-context-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "pebble-region-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "zenith-sla-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "willow-delivery-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "forge-ci-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "xenon-audit-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "velvet-list-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "glint-unit-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "kestrel-beta-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "yarrow-license-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "willow-delivery-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "tamarind-advisor-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "quartz-appointment-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": null,
+          "passed": false,
+          "error": "ValueError: Assessment resolved a gap not present in the task"
+        },
+        {
+          "id": "lattice-license-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "ember-version-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "lattice-license-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "xenon-audit-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "zenith-sla-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "velvet-list-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "cedar-subset-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "contradict",
+          "passed": false
+        }
+      ],
+      "metrics": {
+        "accuracy": 0.7777777777777778,
+        "labels": {
+          "support": {
+            "true_positive": 24,
+            "expected": 24,
+            "predicted": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "contradict": {
+            "true_positive": 13,
+            "expected": 24,
+            "predicted": 14,
+            "precision": 0.9285714285714286,
+            "recall": 0.5416666666666666,
+            "f1": 0.6842105263157895
+          },
+          "unverified": {
+            "true_positive": 19,
+            "expected": 24,
+            "predicted": 19,
+            "precision": 1.0,
+            "recall": 0.7916666666666666,
+            "f1": 0.8837209302325582
+          }
+        },
+        "confusion_matrix": {
+          "support": {
+            "support": 24,
+            "contradict": 0,
+            "unverified": 0,
+            "error": 0
+          },
+          "contradict": {
+            "support": 0,
+            "contradict": 13,
+            "unverified": 0,
+            "error": 11
+          },
+          "unverified": {
+            "support": 0,
+            "contradict": 1,
+            "unverified": 19,
+            "error": 4
+          }
+        },
+        "errors": 15,
+        "macro_f1": 0.8559771521827826
+      },
+      "case_count": 72,
+      "correct": 56,
+      "estimated_usd": 0.187624,
+      "provider_models": {
+        "deepseek-flash": 101
+      }
+    },
+    "after": {
+      "cases": [
+        {
+          "id": "pebble-region-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "rook-author-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "forge-ci-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "harbor-split-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "unverified",
+          "passed": false
+        },
+        {
+          "id": "nereid-pilot-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "kestrel-beta-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "boreal-coverage-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "nova-rank-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "forge-ci-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "harbor-split-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "cedar-subset-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "orion-context-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "nova-rank-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "umber-transfer-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "alder-requote-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "boreal-coverage-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "glint-unit-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "ember-version-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "umber-transfer-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "alder-requote-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "boreal-coverage-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "orion-context-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "xenon-audit-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "harbor-split-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "sable-jobs-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "rook-author-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "nereid-pilot-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "willow-delivery-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "yarrow-license-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "velvet-list-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "tamarind-advisor-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "sable-jobs-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "kestrel-beta-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "marble-usage-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "pebble-region-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "ember-version-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "quartz-appointment-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "quartz-appointment-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "cedar-subset-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "tamarind-advisor-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "glint-unit-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "alder-requote-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "yarrow-license-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "umber-transfer-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "marble-usage-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "sable-jobs-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "lattice-license-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "marble-usage-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "zenith-sla-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "nereid-pilot-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "rook-author-support",
+          "dimension": "talent",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "nova-rank-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "orion-context-contradict",
+          "dimension": "competitor",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "pebble-region-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "zenith-sla-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "willow-delivery-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "forge-ci-support",
+          "dimension": "benchmark",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "xenon-audit-support",
+          "dimension": "supplier",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "velvet-list-unverified",
+          "dimension": "talent",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "glint-unit-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "kestrel-beta-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "yarrow-license-unverified",
+          "dimension": "supplier",
+          "expected": "unverified",
+          "actual": "contradict",
+          "passed": false
+        },
+        {
+          "id": "willow-delivery-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "tamarind-advisor-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "quartz-appointment-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "lattice-license-unverified",
+          "dimension": "competitor",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        },
+        {
+          "id": "ember-version-contradict",
+          "dimension": "benchmark",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "lattice-license-support",
+          "dimension": "competitor",
+          "expected": "support",
+          "actual": "support",
+          "passed": true
+        },
+        {
+          "id": "xenon-audit-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "zenith-sla-contradict",
+          "dimension": "supplier",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "velvet-list-contradict",
+          "dimension": "talent",
+          "expected": "contradict",
+          "actual": "contradict",
+          "passed": true
+        },
+        {
+          "id": "cedar-subset-unverified",
+          "dimension": "benchmark",
+          "expected": "unverified",
+          "actual": "unverified",
+          "passed": true
+        }
+      ],
+      "metrics": {
+        "accuracy": 0.9722222222222222,
+        "labels": {
+          "support": {
+            "true_positive": 24,
+            "expected": 24,
+            "predicted": 24,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "contradict": {
+            "true_positive": 23,
+            "expected": 24,
+            "predicted": 24,
+            "precision": 0.9583333333333334,
+            "recall": 0.9583333333333334,
+            "f1": 0.9583333333333334
+          },
+          "unverified": {
+            "true_positive": 23,
+            "expected": 24,
+            "predicted": 24,
+            "precision": 0.9583333333333334,
+            "recall": 0.9583333333333334,
+            "f1": 0.9583333333333334
+          }
+        },
+        "confusion_matrix": {
+          "support": {
+            "support": 24,
+            "contradict": 0,
+            "unverified": 0,
+            "error": 0
+          },
+          "contradict": {
+            "support": 0,
+            "contradict": 23,
+            "unverified": 1,
+            "error": 0
+          },
+          "unverified": {
+            "support": 0,
+            "contradict": 1,
+            "unverified": 23,
+            "error": 0
+          }
+        },
+        "errors": 0,
+        "macro_f1": 0.9722222222222223
+      },
+      "case_count": 72,
+      "correct": 70,
+      "estimated_usd": 0.172662,
+      "provider_models": {
+        "deepseek-flash": 98
+      }
+    },
+    "notes": [
+      "Fixed synthetic passages, 24 scenarios, 72 labeled claims. One observed run per case for each condition.",
+      "Before: resolved-gap metadata was rejected if it was not in the task. After: only declared fields are retained, with unchanged exact-quote and evidence-stance checks.",
+      "The historical scheduler attempted a daily scan during one baseline shard. Its results are excluded from claim scoring. Re-evaluation used an isolated evaluation status.",
+      "No private report texts, evidence, credentials or audit rows are in this artifact."
+    ]
+  },
+  "retrieval": {
+    "documents": 72,
+    "gold_documents": 24,
+    "embedding_status": "active",
+    "measurements": {
+      "fts": {
+        "metrics": {
+          "all": {
+            "queries": 48,
+            "hit_at_1": 1,
+            "hit_at_8": 24,
+            "recall_at_1": 0.020833333333333332,
+            "recall_at_8": 0.5,
+            "mrr_at_8": 0.18055555555555555
+          },
+          "lexical": {
+            "queries": 24,
+            "hit_at_1": 1,
+            "hit_at_8": 24,
+            "recall_at_1": 0.041666666666666664,
+            "recall_at_8": 1.0,
+            "mrr_at_8": 0.3611111111111111
+          },
+          "cross_language": {
+            "queries": 24,
+            "hit_at_1": 0,
+            "hit_at_8": 0,
+            "recall_at_1": 0.0,
+            "recall_at_8": 0.0,
+            "mrr_at_8": 0.0
+          }
+        },
+        "cases": [
+          {
+            "id": "nova-rank",
+            "query_type": "lexical",
+            "rank": 1
+          },
+          {
+            "id": "nova-rank",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "cedar-subset",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "cedar-subset",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "ember-version",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "ember-version",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "forge-ci",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "forge-ci",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "glint-unit",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "glint-unit",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "harbor-split",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "harbor-split",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "kestrel-beta",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "kestrel-beta",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "lattice-license",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "lattice-license",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "marble-usage",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "marble-usage",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "nereid-pilot",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "nereid-pilot",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "orion-context",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "orion-context",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "pebble-region",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "pebble-region",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "quartz-appointment",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "quartz-appointment",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "rook-author",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "rook-author",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "sable-jobs",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "sable-jobs",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "tamarind-advisor",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "tamarind-advisor",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "umber-transfer",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "umber-transfer",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "velvet-list",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "velvet-list",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "willow-delivery",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "willow-delivery",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "xenon-audit",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "xenon-audit",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "yarrow-license",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "yarrow-license",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "zenith-sla",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "zenith-sla",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "alder-requote",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "alder-requote",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "boreal-coverage",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "boreal-coverage",
+            "query_type": "cross_language",
+            "rank": null
+          }
+        ]
+      },
+      "hybrid": {
+        "metrics": {
+          "all": {
+            "queries": 48,
+            "hit_at_1": 18,
+            "hit_at_8": 47,
+            "recall_at_1": 0.375,
+            "recall_at_8": 0.9791666666666666,
+            "mrr_at_8": 0.589781746031746
+          },
+          "lexical": {
+            "queries": 24,
+            "hit_at_1": 0,
+            "hit_at_8": 24,
+            "recall_at_1": 0.0,
+            "recall_at_8": 1.0,
+            "mrr_at_8": 0.3541666666666667
+          },
+          "cross_language": {
+            "queries": 24,
+            "hit_at_1": 18,
+            "hit_at_8": 23,
+            "recall_at_1": 0.75,
+            "recall_at_8": 0.9583333333333334,
+            "mrr_at_8": 0.8253968253968255
+          }
+        },
+        "cases": [
+          {
+            "id": "nova-rank",
+            "query_type": "lexical",
+            "rank": 2
+          },
+          {
+            "id": "nova-rank",
+            "query_type": "cross_language",
+            "rank": 3
+          },
+          {
+            "id": "cedar-subset",
+            "query_type": "lexical",
+            "rank": 2
+          },
+          {
+            "id": "cedar-subset",
+            "query_type": "cross_language",
+            "rank": null
+          },
+          {
+            "id": "ember-version",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "ember-version",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "forge-ci",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "forge-ci",
+            "query_type": "cross_language",
+            "rank": 2
+          },
+          {
+            "id": "glint-unit",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "glint-unit",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "harbor-split",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "harbor-split",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "kestrel-beta",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "kestrel-beta",
+            "query_type": "cross_language",
+            "rank": 7
+          },
+          {
+            "id": "lattice-license",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "lattice-license",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "marble-usage",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "marble-usage",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "nereid-pilot",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "nereid-pilot",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "orion-context",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "orion-context",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "pebble-region",
+            "query_type": "lexical",
+            "rank": 2
+          },
+          {
+            "id": "pebble-region",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "quartz-appointment",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "quartz-appointment",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "rook-author",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "rook-author",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "sable-jobs",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "sable-jobs",
+            "query_type": "cross_language",
+            "rank": 2
+          },
+          {
+            "id": "tamarind-advisor",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "tamarind-advisor",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "umber-transfer",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "umber-transfer",
+            "query_type": "cross_language",
+            "rank": 3
+          },
+          {
+            "id": "velvet-list",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "velvet-list",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "willow-delivery",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "willow-delivery",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "xenon-audit",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "xenon-audit",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "yarrow-license",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "yarrow-license",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "zenith-sla",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "zenith-sla",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "alder-requote",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "alder-requote",
+            "query_type": "cross_language",
+            "rank": 1
+          },
+          {
+            "id": "boreal-coverage",
+            "query_type": "lexical",
+            "rank": 3
+          },
+          {
+            "id": "boreal-coverage",
+            "query_type": "cross_language",
+            "rank": 1
+          }
+        ]
+      }
+    },
+    "scope": "Synthetic fixed corpus and queries. Not open-web discovery recall."
+  }
+}

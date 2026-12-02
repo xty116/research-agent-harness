@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}
+{% block head %}
+<link rel="stylesheet" href="/static/workbench.css">
+<script src="/static/workbench.js" defer></script>
+{% endblock %}
+{% block content %}
+<div class="wb" data-workbench data-mode="{{ mode }}" data-run-id="{{ daily_run_id }}">
+  <header class="wb-heading">
+    <div><h1>研究工作台</h1><p>启动每日研究，或选几份报告，沿着证据继续问。</p></div>
+    <a class="btn" href="/reports?mode={{ mode }}">浏览全部报告 ↗</a>
+  </header>
+  <div class="wb-layout">
+    <section class="wb-conversation" aria-labelledby="conversation-heading">
+      <div class="wb-masthead">
+        <div><h2 id="conversation-heading">问问你的日报</h2><p>关键结论附原文引用。最多选择三份报告对比。</p></div>
+        <span data-scope-count>{{ 1 if selected_id else 0 }} 份已选</span>
+      </div>
+      <div class="wb-chat">
+        <div class="wb-empty" data-empty>
+          <h3>{{ '从一个研究问题开始' if reports else '先生成一份研究报告' }}</h3>
+          <p>{{ '可追问一个发现、复核一条结论，或查看仍缺哪些证据。' if reports else '研究运行结束后，报告会出现在右侧的提问范围内。' }}</p>
+          {% if reports and can_ask %}
+          <div class="wb-prompts" aria-label="问题示例">
+            <button class="btn small" data-prompt="有哪些可以用原文证据确认的关键发现？">提炼关键发现</button>
+            <button class="btn small" data-prompt="这份报告有哪些研究缺口，需要补充什么证据？">查看证据缺口</button>
+            {% if reports|length > 1 %}<button class="btn small" data-compare data-prompt="对比所选报告，哪些结论发生变化？请注明日期和证据。">对比两期报告</button>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="wb-thread" data-thread role="log" aria-live="polite" aria-label="问答记录" hidden></div>
+      </div>
+      {% if can_ask %}
+      <form data-question class="wb-form">
+        <label class="sr-only" for="wb-question">输入研究问题</label>
+        <textarea id="wb-question" name="question" rows="2" minlength="2" maxlength="500" required placeholder="例如：哪些发现值得跟进？依据是什么？" {{ 'disabled' if not reports }}></textarea>
+        <div class="wb-form-actions">
+          <button type="button" class="wb-clear" data-clear hidden>清空当前对话</button>
+          <span data-ask-meta class="muted" aria-live="polite">{{ '离线演示 · 固定证据回放' if mode == 'demo' else '使用日报留存证据 · 模型费用计入当天预算' }}</span>
+          <button class="btn primary" type="submit" {{ 'disabled' if not reports }}>发送 ↑</button>
+        </div>
+        <p class="wb-message" data-ask-error role="status" hidden></p>
+      </form>
+      {% else %}<p class="wb-readonly">当前为浏览模式。从本机对应的运行模式打开工作台即可提问。</p>{% endif %}
+    </section>
+    <aside class="wb-sidebar" aria-label="研究运行与报告范围">
+      <section class="panel wb-today">
+        <div class="wb-card-heading"><h2>今日研究</h2><time datetime="{{ today }}">{{ today }}</time></div>
+        <p class="wb-run-status" data-run-status role="status">{{ '读取今日运行状态…' if daily_run_id else '今日尚未启动' }}</p>
+        <p class="wb-run-note" data-run-note>{{ '等待执行进度' if daily_run_id else '跟进 Benchmark、竞品、人才和供应商。' }}</p>
+        <ol class="wb-events" data-run-events aria-label="最近执行事件" hidden></ol>
+        <p class="wb-message" data-run-error role="status" hidden></p>
+        <div class="btn-group wb-run-actions">
+          {% if can_start and not daily_run_id %}<button class="btn primary small" data-run-start>{{ '运行演示研究' if mode == 'demo' else '启动今日研究' }}</button>{% endif %}
+          <a class="btn small" data-run-link {% if daily_run_id %}href="/runs/{{ daily_run_id }}?mode={{ mode }}&amp;tab=trace"{% else %}hidden{% endif %}>查看执行轨迹 ↗</a>
+          <a class="btn small" data-run-report hidden>阅读报告 ↗</a>
+        </div>
+      </section>
+      <section class="panel wb-scope">
+        <div class="wb-card-heading"><h2>提问范围</h2><span>最近 {{ reports|length }} 份</span></div>
+        {% if reports %}
+        <fieldset data-report-picker>
+          <legend class="sr-only">选择用来回答问题的报告，最多三份</legend>
+          {% for report in reports %}
+          <div class="wb-report-choice">
+            <label>
+              <input type="checkbox" value="{{ report.run_id }}" data-report-option {{ 'checked' if selected_id == report.run_id }}>
+              <span><strong>{{ report.title }}</strong><span class="wb-report-meta">{{ report.day }} · {{ report.claim_count }} 条核验</span></span>
+            </label>
+            <div class="wb-report-links">{{ badge(report.status) }}<a href="/runs/{{ report.run_id }}?mode={{ mode }}" aria-label="阅读{{ report.day }}报告">↗</a></div>
+          </div>
+          {% endfor %}
+        </fieldset>
+        {% else %}<p class="wb-run-note">暂无可用于提问的报告。</p>{% endif %}
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
